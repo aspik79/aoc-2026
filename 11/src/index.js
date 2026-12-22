@@ -1,0 +1,135 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const fs = require("node:fs");
+const filePath = '11/input.txt';
+const content = fs.readFileSync(filePath, 'utf-8');
+const lines = content.split(/\r?\n/);
+function myPredicate(line, v) {
+    const tokens = line.split(' ');
+    let accept = false;
+    if (tokens.length == 9) {
+        const threshold = parseInt(tokens[8]);
+        if (tokens[7] === '<' && v < threshold) {
+            accept = true;
+        }
+        if (tokens[7] === '>' && v > threshold) {
+            accept = true;
+        }
+    }
+    return tokens.length == 5 || accept;
+}
+function operation(line, v) {
+    const tokens = line.split(' ');
+    if (tokens.length == 5 || myPredicate(line, v)) {
+        if (tokens[2] === 'acc') {
+            const value = parseInt(tokens[4]);
+            if (tokens[3] === '+') {
+                v += value;
+            }
+            if (tokens[3] === '-') {
+                v -= value;
+            }
+        }
+        if (tokens[4] === 'acc') {
+            const value = parseInt(tokens[2]);
+            if (tokens[3] === '+') {
+                v = value + v;
+            }
+            if (tokens[3] === '-') {
+                v = value - v;
+            }
+        }
+    }
+    return v;
+}
+function reverseOp(line, v) {
+    const tokens = line.split(' ');
+    let result = v;
+    if (tokens[2] === 'acc') {
+        const value = parseInt(tokens[4]);
+        if (tokens[3] === '+') {
+            result = v - value;
+        }
+        if (tokens[3] === '-') {
+            result += value;
+        }
+    }
+    if (tokens[4] === 'acc') {
+        const value = parseInt(tokens[2]);
+        if (tokens[3] === '+') {
+            result = value - v;
+        }
+        if (tokens[3] === '-') {
+            result = value - v;
+        }
+    }
+    return result;
+    ;
+}
+let v = 2026;
+for (const line of lines) {
+    const tokens = line.split(' ');
+    console.log(`Processing line: ${line}`);
+    let accept = false;
+    accept = myPredicate(line, v);
+    v = operation(line, v);
+    continue;
+    if (tokens.length == 9) {
+        const threshold = parseInt(tokens[8]);
+        if (tokens[7] === '<' && v < threshold) {
+            console.log(`Accepting because ${v} < ${threshold}`);
+            accept = true;
+        }
+        if (tokens[7] === '>' && v > threshold) {
+            console.log(`Accepting because ${v} > ${threshold}`);
+            accept = true;
+        }
+    }
+    if (tokens.length == 5 || accept) {
+        if (tokens[2] === 'acc') {
+            const value = parseInt(tokens[4]);
+            if (tokens[3] === '+') {
+                v += value;
+            }
+            if (tokens[3] === '-') {
+                v -= value;
+            }
+        }
+        if (tokens[4] === 'acc') {
+            const value = parseInt(tokens[2]);
+            if (tokens[3] === '+') {
+                v = value + v;
+            }
+            if (tokens[3] === '-') {
+                v = value - v;
+            }
+        }
+    }
+    console.log(`Value of v after processing line: ${v}`);
+}
+console.log(`Final value of v: ${v}`);
+let c = 0;
+let values = [2026];
+for (const line of lines.reverse()) {
+    const tokens = line.split(' ');
+    //console.log(`Processing line: ${line}`);
+    const nextValues = [];
+    for (const value of values) {
+        let nxt = reverseOp(line, value);
+        if (!myPredicate(line, value) && nextValues.indexOf(value) === -1) {
+            nextValues.push(value);
+        }
+        if (myPredicate(line, nxt)) {
+            if (nextValues.indexOf(nxt) === -1) {
+                nextValues.push(nxt);
+            }
+        }
+    }
+    values = Array.from(nextValues);
+    console.log(`${++c}: ${values.length}`);
+    //console.log(`Values after processing line: ${values}`);
+}
+values.sort();
+console.log(`Final values array: ${values}`);
+console.log(values.length);
+//# sourceMappingURL=index.js.map
